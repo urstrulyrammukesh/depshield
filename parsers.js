@@ -1,4 +1,4 @@
-/* Kavach: turn a dependency file into a list of {name, version, ecosystem}.
+/* DepShield: turn a dependency file into a list of {name, version, ecosystem}.
    Pure functions, no network. Supported:
    - requirements.txt (Python, pinned with ==)
    - package.json (npm; ^ and ~ ranges use their lowest version)
@@ -110,5 +110,5 @@
 
   const api = { parseFile, parseRequirements, parsePackageJson, parsePackageLock, parseGoMod, summarizeVuln, cleanVersion };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
-  else root.Kavach = api;
+  else root.DepShield = api;
 })(this);

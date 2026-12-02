@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Kavach parser tests</title>
+<title>DepShield parser tests</title>
 <pre id="out">running…</pre>
 <script src="parsers.js"></script>
 <script>
@@ -10,7 +10,7 @@ function eq(name, got, want) {
   const ok = JSON.stringify(got) === JSON.stringify(want);
   results.push((ok ? "PASS " : "FAIL ") + name + (ok ? "" : "\n  got:  " + JSON.stringify(got) + "\n  want: " + JSON.stringify(want)));
 }
-const K = Kavach;
+const K = DepShield;
 
 let r = K.parseFile("# comment\nFlask==1.0\nrequests[socks]==2.19.0  # inline\nnumpy>=1.0\n-r other.txt\nurllib3==1.24.1; python_version>'3'\n", "requirements.txt");
 eq("requirements: type", r.type, "requirements.txt");

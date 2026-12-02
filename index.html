@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kavach · free dependency vulnerability scanner</title>
-<meta name="description" content="Kavach checks your requirements.txt, package.json, package-lock.json or go.mod for known security vulnerabilities, right in your browser. Free, no sign-up.">
+<title>DepShield · free dependency vulnerability scanner</title>
+<meta name="description" content="DepShield checks your requirements.txt, package.json, package-lock.json or go.mod for known security vulnerabilities, right in your browser. Free, no sign-up.">
 <meta name="theme-color" content="#0b0f14">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 8 13v17c0 15 10 26 24 30 14-4 24-15 24-30V13z' fill='%2322c55e'/%3E%3Cpath d='m21 32 8 8 15-16' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -68,9 +68,9 @@ footer { color:var(--muted); font-size:.85rem; padding:30px 0 50px; border-top:1
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 8 13v17c0 15 10 26 24 30 14-4 24-15 24-30V13z" fill="#22c55e"/><path d="m21 32 8 8 15-16" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Kavach</a>
+  <a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 8 13v17c0 15 10 26 24 30 14-4 24-15 24-30V13z" fill="#22c55e"/><path d="m21 32 8 8 15-16" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>DepShield</a>
   <nav class="top-links">
-    <a href="https://github.com/urstrulyrammukesh/kavach">GitHub</a>
+    <a href="https://github.com/urstrulyrammukesh/depshield">GitHub</a>
     <a href="https://urstrulyrammukesh.github.io">Made by Ram</a>
     <button id="themeToggle" type="button" aria-label="Switch light or dark mode">☀️ Day</button>
   </nav>
@@ -79,7 +79,7 @@ footer { color:var(--muted); font-size:.85rem; padding:30px 0 50px; border-top:1
 <main class="wrap">
   <section class="hero">
     <h1>Is your project using a package with a known security hole?</h1>
-    <p class="lead"><b>Kavach</b> (कवच, "armour") checks your dependency file against the free <a href="https://osv.dev">OSV.dev</a> vulnerability database and tells you what to upgrade. It runs in your browser. Only package names and versions are sent to OSV, never your code.</p>
+    <p class="lead"><b>DepShield</b> checks your dependency file against the free <a href="https://osv.dev">OSV.dev</a> vulnerability database and tells you what to upgrade. It runs in your browser. Only package names and versions are sent to OSV, never your code.</p>
   </section>
 
   <section class="panel" aria-label="Your dependency file">
@@ -105,7 +105,7 @@ footer { color:var(--muted); font-size:.85rem; padding:30px 0 50px; border-top:1
   <section aria-label="How it works" style="margin-top:28px">
     <h2 style="font-size:1.2rem">How it works</h2>
     <div class="how">
-      <div class="panel"><h3>1. Read</h3><p>Kavach reads exact versions from your file. Ranges like <code>^4.17.0</code> are checked at their lowest version.</p></div>
+      <div class="panel"><h3>1. Read</h3><p>DepShield reads exact versions from your file. Ranges like <code>^4.17.0</code> are checked at their lowest version.</p></div>
       <div class="panel"><h3>2. Ask OSV</h3><p>One batch request to OSV.dev, the open database used by GitHub, Google and PyPI advisories.</p></div>
       <div class="panel"><h3>3. Fix</h3><p>For each problem you see the severity, a summary, and the first version that fixes it.</p></div>
     </div>
@@ -114,7 +114,7 @@ footer { color:var(--muted); font-size:.85rem; padding:30px 0 50px; border-top:1
 
 <footer><div class="wrap">
   Built by <a href="https://urstrulyrammukesh.github.io">Ram Mukesh Yadav</a>, CSE @ NIT Srinagar. Data from <a href="https://osv.dev">OSV.dev</a> (CC-BY 4.0).
-  Idea from my <a href="https://github.com/urstrulyrammukesh/learning-from-the-greats">learning-from-the-greats</a> notes. Kavach is a helper, not a full security audit.
+  Idea from my <a href="https://github.com/urstrulyrammukesh/learning-from-the-greats">learning-from-the-greats</a> notes. DepShield is a helper, not a full security audit.
 </div></footer>
 
 <script src="parsers.js"></script>
@@ -128,8 +128,8 @@ footer { color:var(--muted); font-size:.85rem; padding:30px 0 50px; border-top:1
 
   /* ---------- theme (dark by default, remembered) ---------- */
   const root = document.documentElement, tbtn = $("#themeToggle");
-  const setTheme = (t) => { root.dataset.theme = t; tbtn.textContent = t === "light" ? "🌙 Night" : "☀️ Day"; try { localStorage.setItem("kavach-theme", t); } catch (e) {} };
-  let saved = "dark"; try { saved = localStorage.getItem("kavach-theme") || "dark"; } catch (e) {}
+  const setTheme = (t) => { root.dataset.theme = t; tbtn.textContent = t === "light" ? "🌙 Night" : "☀️ Day"; try { localStorage.setItem("depshield-theme", t); } catch (e) {} };
+  let saved = "dark"; try { saved = localStorage.getItem("depshield-theme") || "dark"; } catch (e) {}
   setTheme(saved);
   tbtn.onclick = () => setTheme(root.dataset.theme === "light" ? "dark" : "light");
 
@@ -192,7 +192,7 @@ footer { color:var(--muted); font-size:.85rem; padding:30px 0 50px; border-top:1
     results.replaceChildren(); lastReport = null; dlBtn.disabled = true;
     if (!text.trim()) return setStatus("Paste a dependency file or pick an example first.", true);
     let parsed;
-    try { parsed = Kavach.parseFile(text, fileName); } catch (e) { return setStatus(e.message, true); }
+    try { parsed = DepShield.parseFile(text, fileName); } catch (e) { return setStatus(e.message, true); }
     if (!parsed.deps.length) return setStatus("No pinned packages found. In requirements.txt use exact versions like flask==2.3.2.", true);
     scanBtn.disabled = true;
     setStatus("Checking " + parsed.deps.length + " packages from your " + parsed.type + "…");
@@ -206,7 +206,7 @@ footer { color:var(--muted); font-size:.85rem; padding:30px 0 50px; border-top:1
       const report = [];
       for (const h of hits) {
         let vulns = [];
-        for (const id of h.ids) vulns.push(Kavach.summarizeVuln(await osvVuln(id), h.dep.name));
+        for (const id of h.ids) vulns.push(DepShield.summarizeVuln(await osvVuln(id), h.dep.name));
         vulns.sort((a, b) => ORDER[a.severity] - ORDER[b.severity]);
         // the same bug is often published twice (GitHub + PyPI advisory): keep one per CVE, the best-rated one
         const seenCve = new Set();
@@ -272,14 +272,14 @@ footer { color:var(--muted); font-size:.85rem; padding:30px 0 50px; border-top:1
   /* ---------- download report as Markdown ---------- */
   dlBtn.onclick = () => {
     if (!lastReport) return;
-    const r = lastReport, lines = ["# Kavach report", "", "File type: " + r.type + "  ", "Date: " + r.date + "  ", "Packages scanned: " + r.scanned + "  ", "Packages at risk: " + r.packages.length, ""];
+    const r = lastReport, lines = ["# DepShield report", "", "File type: " + r.type + "  ", "Date: " + r.date + "  ", "Packages scanned: " + r.scanned + "  ", "Packages at risk: " + r.packages.length, ""];
     for (const p of r.packages) {
       lines.push("## " + p.name + " " + p.version + " (" + p.ecosystem + ")", "", "Upgrade to: " + (p.fixTo || "no fixed version listed"), "");
       for (const v of p.vulns) lines.push("- **" + v.severity + "** [" + v.id + "](" + v.url + ")" + (v.cve ? " " + v.cve : "") + ": " + v.summary.replace(/[\r\n]+/g, " "));
       lines.push("");
     }
     const blob = new Blob([lines.join("\n")], { type: "text/markdown" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "kavach-report.md"; a.click();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "depshield-report.md"; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
 })();

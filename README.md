@@ -1,21 +1,21 @@
-# 🛡️ Kavach
+# 🛡️ DepShield
 
-**Kavach** (कवच, "armour") is a free website that checks your project's dependencies for known security vulnerabilities and tells you which version to upgrade to.
+**DepShield** is a free website that checks your project's dependencies for known security vulnerabilities and tells you which version to upgrade to.
 
-**Live:** https://urstrulyrammukesh.github.io/kavach/
+**Live:** https://urstrulyrammukesh.github.io/depshield/
 
-![Kavach scan results](screenshots/results.jpg)
+![DepShield scan results](screenshots/results.jpg)
 
 ## What it does
 
 1. Drop or paste a **`requirements.txt`**, **`package.json`**, **`package-lock.json`** or **`go.mod`**.
-2. Kavach sends only the package **names and versions** to the open [OSV.dev](https://osv.dev) database (used by GitHub, Google and PyPI). Your code never leaves your browser.
+2. DepShield sends only the package **names and versions** to the open [OSV.dev](https://osv.dev) database (used by GitHub, Google and PyPI). Your code never leaves your browser.
 3. You get every package at risk, sorted by severity (critical → low), with the CVE, a summary, a link to the advisory, and **the version that fixes it**.
 4. Download the result as a Markdown report for your team or your pull request.
 
 ## Why I built it
 
-I studied the repos of 25 top developers ([learning-from-the-greats](https://github.com/urstrulyrammukesh/learning-from-the-greats)). Kavach is my own idea built from three of their lessons:
+I studied the repos of 25 top developers ([learning-from-the-greats](https://github.com/urstrulyrammukesh/learning-from-the-greats)). DepShield is my own idea built from three of their lessons:
 
 | Lesson | From |
 |---|---|
@@ -23,7 +23,7 @@ I studied the repos of 25 top developers ([learning-from-the-greats](https://git
 | Keep it small, fast and dependency-free | paulirish's *lite-youtube-embed*, sindresorhus's small modules |
 | Make the smallest version that works, then explain it | karpathy's *nanoGPT* |
 
-What is new in Kavach: it works for **Python, npm and Go** in one place, runs in a **browser with zero install**, and suggests the **exact upgrade** that fixes every listed issue.
+What is new in DepShield: it works for **Python, npm and Go** in one place, runs in a **browser with zero install**, and suggests the **exact upgrade** that fixes every listed issue.
 
 ## How it works (for interviews)
 
@@ -44,7 +44,7 @@ Open http://localhost:8000. Parser tests: open http://localhost:8000/test.html (
 
 ## Limits
 
-Kavach is a helper, not a full audit. It only knows about **published** vulnerabilities, and for `package.json` ranges like `^4.17.0` it checks the lowest version in the range. For a full picture, scan your lockfile.
+DepShield is a helper, not a full audit. It only knows about **published** vulnerabilities, and for `package.json` ranges like `^4.17.0` it checks the lowest version in the range. For a full picture, scan your lockfile.
 
 ---
 
