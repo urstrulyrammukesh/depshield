@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Kavach parser tests</title>
+<pre id="out">running…</pre>
+<script src="parsers.js"></script>
+<script>
+/* Open this file in a browser: every line should say PASS. */
+const results = [];
+function eq(name, got, want) {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  results.push((ok ? "PASS " : "FAIL ") + name + (ok ? "" : "\n  got:  " + JSON.stringify(got) + "\n  want: " + JSON.stringify(want)));
+}
+const K = Kavach;
+
+let r = K.parseFile("# comment\nFlask==1.0\nrequests[socks]==2.19.0  # inline\nnumpy>=1.0\n-r other.txt\nurllib3==1.24.1; python_version>'3'\n", "requirements.txt");
+eq("requirements: type", r.type, "requirements.txt");
+eq("requirements: pinned deps", r.deps.map(d => d.name + "@" + d.version), ["flask@1.0", "requests@2.19.0", "urllib3@1.24.1"]);
+eq("requirements: unpinned skipped", r.skipped, ["numpy>=1.0"]);
+
+r = K.parseFile('{"dependencies":{"lodash":"^4.17.15","x":"latest","axios":"~0.21.0"},"devDependencies":{"jest":"29.0.0"}}');
+eq("package.json: type", r.type, "package.json");
+eq("package.json: versions", r.deps.map(d => d.name + "@" + d.version + (d.dev ? ":dev" : "")), ["lodash@4.17.15", "axios@0.21.0", "jest@29.0.0:dev"]);
+eq("package.json: skipped", r.skipped, ["x@latest"]);
+
+r = K.parseFile('{"lockfileVersion":3,"packages":{"":{"name":"app"},"node_modules/minimist":{"version":"1.2.0"},"node_modules/a/node_modules/minimist":{"version":"1.2.0"},"node_modules/@scope/pkg":{"version":"2.0.0","dev":true}}}');
+eq("lockfile: type", r.type, "package-lock.json");
+eq("lockfile: dedupe + scoped", r.deps.map(d => d.name + "@" + d.version), ["minimist@1.2.0", "@scope/pkg@2.0.0"]);
+
+let threw = false; try { K.parseFile('{"lockfileVersion":1,"dependencies":{}}'); } catch (e) { threw = /v1/.test(e.message); }
+eq("lockfile v1: clear error", threw, true);
+
+r = K.parseFile("module example.com/app\n\ngo 1.21\n\nrequire (\n\tgithub.com/gin-gonic/gin v1.6.0\n\tgolang.org/x/net v0.0.1 // indirect\n)\nrequire github.com/x/y v2.0.0+incompatible\n", "go.mod");
+eq("go.mod: deps", r.deps.map(d => d.name + "@" + d.version), ["github.com/gin-gonic/gin@1.6.0", "golang.org/x/net@0.0.1", "github.com/x/y@2.0.0"]);
+
+const v = K.summarizeVuln({ id: "GHSA-1", aliases: ["CVE-2020-1"], summary: "Bad thing", database_specific: { severity: "MODERATE" },
+  affected: [{ package: { name: "Flask" }, ranges: [{ events: [{ introduced: "0" }, { fixed: "1.0.1" }] }] }, { package: { name: "other" }, ranges: [{ events: [{ fixed: "9" }] }] }] }, "flask");
+eq("summarizeVuln", [v.severity, v.cve, v.fixed], ["medium", "CVE-2020-1", ["1.0.1"]]);
+
+eq("cleanVersion", [K.cleanVersion("^1.2.3"), K.cleanVersion("latest"), K.cleanVersion(">= 2.0")], ["1.2.3", null, "2.0"]);
+
+document.getElementById("out").textContent = results.join("\n") + "\n\n" + results.filter(x => x.startsWith("PASS")).length + "/" + results.length + " passed";
+document.title = results.every(x => x.startsWith("PASS")) ? "ALL PASS" : "FAILURES";
+</script>

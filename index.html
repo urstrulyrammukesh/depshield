@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kavach · free dependency vulnerability scanner</title>
+<meta name="description" content="Kavach checks your requirements.txt, package.json, package-lock.json or go.mod for known security vulnerabilities, right in your browser. Free, no sign-up.">
+<meta name="theme-color" content="#0b0f14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 8 13v17c0 15 10 26 24 30 14-4 24-15 24-30V13z' fill='%2322c55e'/%3E%3Cpath d='m21 32 8 8 15-16' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root { --bg:#0b0f14; --card:#121a23; --line:#223040; --text:#e6edf3; --muted:#8b98a6; --accent:#22c55e; --accent-ink:#062b14;
+  --crit:#ef4444; --high:#f97316; --med:#eab308; --low:#38bdf8; --unk:#94a3b8;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace; color-scheme:dark; }
+html[data-theme="light"] { --bg:#f6f8fa; --card:#fff; --line:#d8dee6; --text:#111827; --muted:#4b5563; --accent:#15803d; --accent-ink:#fff; color-scheme:light; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:var(--sans); background:var(--bg); color:var(--text); line-height:1.55; }
+a { color:var(--accent); }
+.wrap { max-width:960px; margin:0 auto; padding:0 20px; }
+header.top { border-bottom:1px solid var(--line); }
+header.top .wrap { display:flex; align-items:center; justify-content:space-between; height:60px; gap:12px; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:1.1rem; text-decoration:none; color:var(--text); }
+.brand svg { width:26px; height:26px; }
+.top-links { display:flex; gap:14px; align-items:center; font-size:.92rem; }
+.top-links a { color:var(--muted); text-decoration:none; } .top-links a:hover { color:var(--text); }
+#themeToggle { background:var(--card); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:6px 10px; cursor:pointer; font:inherit; }
+.hero { padding:44px 0 20px; }
+h1 { font-size:clamp(1.8rem,4.5vw,2.6rem); line-height:1.15; margin:0 0 10px; letter-spacing:-.01em; }
+.lead { color:var(--muted); max-width:680px; margin:0; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin:20px 0; }
+.drop { border:2px dashed var(--line); border-radius:12px; padding:18px; text-align:center; color:var(--muted); cursor:pointer; }
+.drop.over { border-color:var(--accent); color:var(--text); }
+textarea { width:100%; min-height:180px; margin-top:12px; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:12px; font:13px/1.5 var(--mono); resize:vertical; }
+textarea:focus, button:focus-visible, .drop:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+.btn { border:1px solid var(--line); background:var(--bg); color:var(--text); padding:9px 14px; border-radius:9px; cursor:pointer; font:600 .92rem var(--sans); }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.btn:disabled { opacity:.55; cursor:default; }
+.hint { color:var(--muted); font-size:.85rem; }
+.spacer { flex:1; }
+#status { margin:6px 0 0; min-height:1.4em; color:var(--muted); font-size:.92rem; }
+#status.err { color:var(--crit); }
+.summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+.stat { border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:var(--card); }
+.stat b { display:block; font:700 1.6rem var(--mono); }
+.stat small { color:var(--muted); font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; }
+.stat.crit b { color:var(--crit); } .stat.high b { color:var(--high); } .stat.medium b { color:var(--med); } .stat.ok b { color:var(--accent); }
+.pkg { border:1px solid var(--line); border-radius:12px; margin:10px 0; background:var(--card); overflow:hidden; }
+.pkg > summary { list-style:none; cursor:pointer; padding:12px 16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.pkg > summary::-webkit-details-marker { display:none; }
+.pkg .name { font:600 .98rem var(--mono); }
+.pkg .ver { color:var(--muted); font:.85rem var(--mono); }
+.pill { font:700 .7rem var(--sans); text-transform:uppercase; letter-spacing:.05em; border-radius:99px; padding:3px 9px; border:1px solid currentColor; }
+.pill.critical { color:var(--crit); } .pill.high { color:var(--high); } .pill.medium { color:var(--med); } .pill.low { color:var(--low); } .pill.unknown { color:var(--unk); }
+.fix { margin-left:auto; font-size:.85rem; color:var(--muted); }
+.fix code { color:var(--accent); }
+.vuln { border-top:1px solid var(--line); padding:10px 16px; display:grid; grid-template-columns:auto 1fr; gap:4px 12px; }
+.vuln .id { font:600 .82rem var(--mono); }
+.vuln p { margin:0; grid-column:2; }
+.vuln .meta { grid-column:2; color:var(--muted); font-size:.82rem; }
+.clean { color:var(--accent); font-weight:600; }
+.how { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+.how .panel { margin:0; }
+.how h3 { margin:0 0 6px; font-size:1rem; }
+.how p { margin:0; color:var(--muted); font-size:.92rem; }
+footer { color:var(--muted); font-size:.85rem; padding:30px 0 50px; border-top:1px solid var(--line); margin-top:30px; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 8 13v17c0 15 10 26 24 30 14-4 24-15 24-30V13z" fill="#22c55e"/><path d="m21 32 8 8 15-16" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Kavach</a>
+  <nav class="top-links">
+    <a href="https://github.com/urstrulyrammukesh/kavach">GitHub</a>
+    <a href="https://urstrulyrammukesh.github.io">Made by Ram</a>
+    <button id="themeToggle" type="button" aria-label="Switch light or dark mode">☀️ Day</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Is your project using a package with a known security hole?</h1>
+    <p class="lead"><b>Kavach</b> (कवच, "armour") checks your dependency file against the free <a href="https://osv.dev">OSV.dev</a> vulnerability database and tells you what to upgrade. It runs in your browser. Only package names and versions are sent to OSV, never your code.</p>
+  </section>
+
+  <section class="panel" aria-label="Your dependency file">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a dependency file">
+      <b>Drop a file here</b> or click to choose one<br>
+      <span class="hint">requirements.txt · package.json · package-lock.json · go.mod</span>
+    </div>
+    <input type="file" id="file" class="sr" accept=".txt,.json,.mod,text/plain,application/json">
+    <label class="sr" for="input">Or paste the file contents</label>
+    <textarea id="input" spellcheck="false" placeholder="…or paste the contents here, for example:&#10;flask==1.0&#10;requests==2.19.0&#10;jinja2==2.10"></textarea>
+    <div class="row">
+      <button class="btn primary" id="scan" type="button">Scan for vulnerabilities</button>
+      <button class="btn" type="button" data-sample="py">Try a Python example</button>
+      <button class="btn" type="button" data-sample="npm">Try an npm example</button>
+      <span class="spacer"></span>
+      <button class="btn" id="dlMd" type="button" disabled>Download report</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="results" aria-label="Results"></section>
+
+  <section aria-label="How it works" style="margin-top:28px">
+    <h2 style="font-size:1.2rem">How it works</h2>
+    <div class="how">
+      <div class="panel"><h3>1. Read</h3><p>Kavach reads exact versions from your file. Ranges like <code>^4.17.0</code> are checked at their lowest version.</p></div>
+      <div class="panel"><h3>2. Ask OSV</h3><p>One batch request to OSV.dev, the open database used by GitHub, Google and PyPI advisories.</p></div>
+      <div class="panel"><h3>3. Fix</h3><p>For each problem you see the severity, a summary, and the first version that fixes it.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  Built by <a href="https://urstrulyrammukesh.github.io">Ram Mukesh Yadav</a>, CSE @ NIT Srinagar. Data from <a href="https://osv.dev">OSV.dev</a> (CC-BY 4.0).
+  Idea from my <a href="https://github.com/urstrulyrammukesh/learning-from-the-greats">learning-from-the-greats</a> notes. Kavach is a helper, not a full security audit.
+</div></footer>
+
+<script src="parsers.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const input = $("#input"), statusEl = $("#status"), results = $("#results"), scanBtn = $("#scan"), dlBtn = $("#dlMd");
+  const ORDER = { critical: 0, high: 1, medium: 2, low: 3, unknown: 4 };
+  let fileName = "", lastReport = null;
+
+  /* ---------- theme (dark by default, remembered) ---------- */
+  const root = document.documentElement, tbtn = $("#themeToggle");
+  const setTheme = (t) => { root.dataset.theme = t; tbtn.textContent = t === "light" ? "🌙 Night" : "☀️ Day"; try { localStorage.setItem("kavach-theme", t); } catch (e) {} };
+  let saved = "dark"; try { saved = localStorage.getItem("kavach-theme") || "dark"; } catch (e) {}
+  setTheme(saved);
+  tbtn.onclick = () => setTheme(root.dataset.theme === "light" ? "dark" : "light");
+
+  /* ---------- samples ---------- */
+  const SAMPLES = {
+    py: "# an old Flask app\nflask==1.0\nrequests==2.19.0\njinja2==2.10\nurllib3==1.24.1\npyyaml==5.3\nnumpy==1.26.4\n",
+    npm: JSON.stringify({ name: "old-shop", dependencies: { express: "4.17.1", lodash: "^4.17.15", axios: "0.21.0", minimist: "1.2.0", react: "18.3.1" } }, null, 2),
+  };
+  document.querySelectorAll("[data-sample]").forEach((b) => b.onclick = () => { input.value = SAMPLES[b.dataset.sample]; fileName = ""; scan(); });
+
+  /* ---------- file input + drag and drop ---------- */
+  const drop = $("#drop"), file = $("#file");
+  const readFile = (f) => {
+    if (!f) return;
+    if (f.size > 5e6) return setStatus("That file is over 5 MB. Paste only the dependency file.", true);
+    const r = new FileReader();
+    r.onload = () => { input.value = r.result; fileName = f.name; scan(); };
+    r.readAsText(f);
+  };
+  drop.onclick = () => file.click();
+  drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } };
+  file.onchange = () => readFile(file.files[0]);
+  ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => readFile(e.dataTransfer.files[0]));
+  input.addEventListener("input", () => { fileName = ""; });
+
+  function setStatus(msg, err) { statusEl.textContent = msg; statusEl.classList.toggle("err", !!err); }
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* ---------- OSV calls ---------- */
+  async function osvBatch(deps) {
+    const out = [];
+    for (let i = 0; i < deps.length; i += 500) {
+      const chunk = deps.slice(i, i + 500);
+      const res = await fetch("https://api.osv.dev/v1/querybatch", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ queries: chunk.map((d) => ({ package: { name: d.name, ecosystem: d.ecosystem }, version: d.version })) }),
+      });
+      if (!res.ok) throw new Error("OSV.dev answered " + res.status);
+      const data = await res.json();
+      out.push(...data.results);
+    }
+    return out;
+  }
+  const vulnCache = new Map();
+  async function osvVuln(id) {
+    if (!vulnCache.has(id)) vulnCache.set(id, fetch("https://api.osv.dev/v1/vulns/" + encodeURIComponent(id)).then((r) => r.ok ? r.json() : { id }));
+    return vulnCache.get(id);
+  }
+  async function pool(items, n, fn) {
+    const out = new Array(items.length); let i = 0;
+    await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k], k); } }));
+    return out;
+  }
+
+  /* ---------- scan ---------- */
+  async function scan() {
+    const text = input.value;
+    results.replaceChildren(); lastReport = null; dlBtn.disabled = true;
+    if (!text.trim()) return setStatus("Paste a dependency file or pick an example first.", true);
+    let parsed;
+    try { parsed = Kavach.parseFile(text, fileName); } catch (e) { return setStatus(e.message, true); }
+    if (!parsed.deps.length) return setStatus("No pinned packages found. In requirements.txt use exact versions like flask==2.3.2.", true);
+    scanBtn.disabled = true;
+    setStatus("Checking " + parsed.deps.length + " packages from your " + parsed.type + "…");
+    try {
+      const batch = await osvBatch(parsed.deps);
+      const hits = [];
+      parsed.deps.forEach((d, i) => { const v = (batch[i] && batch[i].vulns) || []; if (v.length) hits.push({ dep: d, ids: v.map((x) => x.id) }); });
+      const allIds = [...new Set(hits.flatMap((h) => h.ids))];
+      setStatus("Found " + allIds.length + " advisories. Reading details…");
+      await pool(allIds, 6, osvVuln);
+      const report = [];
+      for (const h of hits) {
+        let vulns = [];
+        for (const id of h.ids) vulns.push(Kavach.summarizeVuln(await osvVuln(id), h.dep.name));
+        vulns.sort((a, b) => ORDER[a.severity] - ORDER[b.severity]);
+        // the same bug is often published twice (GitHub + PyPI advisory): keep one per CVE, the best-rated one
+        const seenCve = new Set();
+        vulns = vulns.filter((v) => !v.cve || (seenCve.has(v.cve) ? false : seenCve.add(v.cve)));
+        report.push({ ...h.dep, vulns, worst: vulns[0].severity, fixTo: suggestFix(vulns, h.dep.version) });
+      }
+      report.sort((a, b) => ORDER[a.worst] - ORDER[b.worst] || b.vulns.length - a.vulns.length);
+      lastReport = { type: parsed.type, scanned: parsed.deps.length, skipped: parsed.skipped, date: new Date().toISOString(), packages: report };
+      render(lastReport);
+      dlBtn.disabled = false;
+      setStatus("Done. Scanned " + parsed.deps.length + " packages" + (parsed.skipped.length ? " (skipped " + parsed.skipped.length + " without an exact version)" : "") + ".");
+    } catch (e) {
+      setStatus("Could not reach OSV.dev: " + e.message + ". Check your internet and try again.", true);
+    } finally { scanBtn.disabled = false; }
+  }
+  scanBtn.onclick = scan;
+
+  /* the highest "fixed" version across all advisories = the version that fixes everything listed */
+  function cmpVer(a, b) {
+    const pa = a.split(/[.+-]/), pb = b.split(/[.+-]/);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      const x = pa[i] || "0", y = pb[i] || "0", nx = +x, ny = +y;
+      if (!isNaN(nx) && !isNaN(ny)) { if (nx !== ny) return nx - ny; } else if (x !== y) return x < y ? -1 : 1;
+    }
+    return 0;
+  }
+  function suggestFix(vulns, current) {
+    // per advisory: the smallest fixed version that is newer than what you have (old branches have their own fixes)
+    const fixes = vulns.map((v) => v.fixed.filter((f) => cmpVer(f, current) > 0).sort(cmpVer)[0]).filter(Boolean);
+    if (fixes.length < vulns.length) return fixes.length ? fixes.sort(cmpVer).pop() + " (some issues have no fix yet)" : null;
+    return fixes.sort(cmpVer).pop();
+  }
+
+  /* ---------- render (textContent only: advisory text is never treated as HTML) ---------- */
+  function render(r) {
+    const count = { critical: 0, high: 0, medium: 0, low: 0, unknown: 0 };
+    r.packages.forEach((p) => p.vulns.forEach((v) => count[v.severity]++));
+    const sum = el("div", "summary");
+    const stat = (cls, n, label) => { const s = el("div", "stat " + cls); s.append(el("b", null, String(n)), el("small", null, label)); return s; };
+    sum.append(stat("", r.scanned, "packages scanned"), stat(r.packages.length ? "crit" : "ok", r.packages.length, "packages at risk"),
+      stat("crit", count.critical, "critical"), stat("high", count.high, "high"), stat("medium", count.medium, "medium"), stat("", count.low + count.unknown, "low / unrated"));
+    results.append(sum);
+    if (!r.packages.length) { results.append(el("p", "clean", "✅ No known vulnerabilities in these versions. Nice work.")); return; }
+    r.packages.forEach((p, i) => {
+      const d = el("details", "pkg"); if (i < 3) d.open = true;
+      const s = el("summary");
+      s.append(el("span", "pill " + p.worst, p.worst), el("span", "name", p.name), el("span", "ver", p.version + " · " + p.ecosystem),
+        el("span", "ver", p.vulns.length + (p.vulns.length === 1 ? " advisory" : " advisories")));
+      const fix = el("span", "fix");
+      if (p.fixTo) { fix.append("Upgrade to "); fix.append(el("code", null, p.fixTo)); } else fix.textContent = "No fixed version listed";
+      s.append(fix); d.append(s);
+      for (const v of p.vulns) {
+        const row = el("div", "vuln");
+        const a = el("a", "id", v.id); a.href = v.url; a.target = "_blank"; a.rel = "noopener";
+        row.append(el("span", "pill " + v.severity, v.severity), a, el("p", null, v.summary),
+          el("span", "meta", (v.cve ? v.cve + " · " : "") + (v.fixed.length ? "fixed in " + v.fixed.join(", ") : "no fix listed")));
+        d.append(row);
+      }
+      results.append(d);
+    });
+  }
+
+  /* ---------- download report as Markdown ---------- */
+  dlBtn.onclick = () => {
+    if (!lastReport) return;
+    const r = lastReport, lines = ["# Kavach report", "", "File type: " + r.type + "  ", "Date: " + r.date + "  ", "Packages scanned: " + r.scanned + "  ", "Packages at risk: " + r.packages.length, ""];
+    for (const p of r.packages) {
+      lines.push("## " + p.name + " " + p.version + " (" + p.ecosystem + ")", "", "Upgrade to: " + (p.fixTo || "no fixed version listed"), "");
+      for (const v of p.vulns) lines.push("- **" + v.severity + "** [" + v.id + "](" + v.url + ")" + (v.cve ? " " + v.cve : "") + ": " + v.summary.replace(/[\r\n]+/g, " "));
+      lines.push("");
+    }
+    const blob = new Blob([lines.join("\n")], { type: "text/markdown" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "kavach-report.md"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+})();
+</script>
+</body>
+</html>
