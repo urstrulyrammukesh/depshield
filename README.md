@@ -42,6 +42,25 @@ python3 -m http.server 8000
 
 Open http://localhost:8000. Parser tests: open http://localhost:8000/test.html (12 checks, all should say PASS).
 
+## Use it as a library (GitHub Packages)
+
+The parsers are published as an npm package on GitHub Packages: [`@urstrulyrammukesh/depshield`](https://github.com/urstrulyrammukesh/depshield/pkgs/npm/depshield).
+
+```bash
+echo "@urstrulyrammukesh:registry=https://npm.pkg.github.com" >> .npmrc
+npm install @urstrulyrammukesh/depshield
+```
+
+```js
+const { parseFile } = require("@urstrulyrammukesh/depshield");
+const { type, deps, skipped } = parseFile("flask==1.0\nrequests==2.19.0\n");
+// deps -> [{ name: "flask", version: "1.0", ecosystem: "PyPI" }, ...]  ready to send to api.osv.dev
+```
+
+GitHub Packages asks for a GitHub token to install, even for public packages (a token with `read:packages` in your `~/.npmrc`).
+
+New versions are published by the [publish workflow](.github/workflows/publish.yml) when a tag like `v1.0.1` is pushed; it runs the tests first.
+
 ## Limits
 
 DepShield is a helper, not a full audit. It only knows about **published** vulnerabilities, and for `package.json` ranges like `^4.17.0` it checks the lowest version in the range. For a full picture, scan your lockfile.
