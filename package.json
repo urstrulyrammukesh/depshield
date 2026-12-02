@@ -1,0 +1,34 @@
+{
+  "name": "@urstrulyrammukesh/depshield",
+  "version": "1.0.0",
+  "description": "Parse requirements.txt, package.json, package-lock.json and go.mod into {name, version, ecosystem} lists ready for OSV.dev vulnerability checks.",
+  "main": "parsers.js",
+  "files": [
+    "parsers.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "security",
+    "vulnerability",
+    "osv",
+    "cve",
+    "dependencies",
+    "requirements.txt",
+    "package-lock",
+    "go.mod"
+  ],
+  "author": "Ram Mukesh Yadav (https://urstrulyrammukesh.github.io)",
+  "license": "MIT",
+  "homepage": "https://urstrulyrammukesh.github.io/depshield/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/urstrulyrammukesh/depshield.git"
+  },
+  "scripts": {
+    "test": "node test-node.js"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
